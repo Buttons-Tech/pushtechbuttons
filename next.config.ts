@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
+  
+  env: {
+    NEXT_PUBLIC_API_URL: "https://kitchen-server-d763.onrender.com",
+  },
+
+
   // ... your other config like the metadataBase we added earlier
 };
 
