@@ -11,7 +11,7 @@ interface QuickAuthModalProps {
 }
 
 const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+  process.env.NEXT_PUBLIC_API_URL || "https://kitchen-server-d763.onrender.com"
 ).replace(/\/$/, "");
 
 export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
