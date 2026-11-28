@@ -27,7 +27,7 @@ export const BUTTNS_CATEGORIES: ButtnsCategoryItem[] = [
     id: 'food',
     label: 'Food',
     icon: <Utensils className="w-6 h-6" />,
-    defaultVendorRoute: '/vendors/food/global-taste',
+    defaultVendorRoute: '/food',
   },
   {
     id: 'drinks',
