@@ -1,52 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { 
-  Store, 
-  Edit3, 
-  Plus, 
-  User, 
-  Eye, 
-  Sparkles 
-} from "lucide-react";
-
-interface VendorItem {
-  id: string;
-  name: string;
-  price: number;
-  available: boolean;
-}
+import { Store, User, Eye, Sparkles } from "lucide-react";
+import { FOOD_VENDORS } from "@/data/foodVendors";
+import { VendorOrderQueue } from "@/components/business/food/VendorOrderQueue";
+import { VendorMenuManager } from "@/components/business/food/VendorMenuManager";
 
 export default function BusinessDashboardPage() {
-  const { data: session } = useSession();
-  const user = session?.user;
+  const [selectedVendorSlug, setSelectedVendorSlug] = useState<string>(
+    FOOD_VENDORS.find((v) => v.slug === "ultra-foods")?.slug ||
+      FOOD_VENDORS[0].slug,
+  );
 
-  const [items, setItems] = useState<VendorItem[]>([
-    { id: "1", name: "Jollof Rice & Fried Chicken", price: 3500, available: true },
-    { id: "2", name: "Egusi Soup & Pounded Yam", price: 4000, available: true },
-    { id: "3", name: "Chilled Tiger Nut Drink (50cl)", price: 1200, available: false },
-  ]);
-
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editPrice, setEditPrice] = useState<number>(0);
-
-  const toggleAvailability = (id: string) => {
-    setItems(prev =>
-      prev.map(item => (item.id === id ? { ...item, available: !item.available } : item))
-    );
-  };
-
-  const handleSavePrice = (id: string) => {
-    setItems(prev =>
-      prev.map(item => (item.id === id ? { ...item, price: editPrice } : item))
-    );
-    setEditingId(null);
-  };
+  const activeVendor =
+    FOOD_VENDORS.find((v) => v.slug === selectedVendorSlug) || FOOD_VENDORS[0];
 
   return (
-    <div className="min-h-screen bg-black text-white p-4 max-w-md mx-auto space-y-4">
+    <div className="min-h-screen bg-black text-white p-4 max-w-md mx-auto space-y-4 pb-12">
       {/* Top Navigation Switcher */}
       <div className="flex items-center justify-between bg-zinc-950 p-2 rounded-2xl border border-zinc-800">
         <div className="flex items-center gap-2">
@@ -65,6 +36,27 @@ export default function BusinessDashboardPage() {
         </Link>
       </div>
 
+      {/* Active Vendor Selector for V1 Testing */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        {FOOD_VENDORS.map((vendor) => {
+          const active = vendor.slug === activeVendor.slug;
+          return (
+            <button
+              key={vendor.id}
+              type="button"
+              onClick={() => setSelectedVendorSlug(vendor.slug)}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all ${
+                active
+                  ? "bg-amber-400 text-black"
+                  : "bg-zinc-900 text-gray-300 border border-zinc-800"
+              }`}
+            >
+              {vendor.name}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Interactive Store Link */}
       <div className="bg-gradient-to-br from-amber-500/20 via-zinc-950 to-zinc-950 border border-amber-500/30 rounded-3xl p-4 space-y-2">
         <div className="flex items-center justify-between">
@@ -75,92 +67,34 @@ export default function BusinessDashboardPage() {
             Online
           </span>
         </div>
-        <h2 className="text-sm font-black text-white">Aunty Cossy Kitchen</h2>
+        <h2 className="text-sm font-black text-white">{activeVendor.name}</h2>
         <p className="text-[10px] text-gray-400">
-          Your public store link: <strong className="text-amber-300">buttns.app/store/aunty-cossy</strong>
+          Lobby link:{" "}
+          <strong className="text-amber-300">
+            /food?vendor={activeVendor.slug}
+          </strong>
         </p>
 
         <Link
-          href="/store/aunty-cossy"
+          href={`/food?vendor=${activeVendor.slug}`}
           className="flex items-center justify-between w-full bg-amber-400 text-black px-3 py-2 rounded-xl text-xs font-black hover:bg-amber-300 transition-all"
         >
-          <span>View Public Store Page</span>
+          <span>Open Storefront in Food Lobby</span>
           <Eye className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      {/* Item & Price Management */}
-      <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-4 space-y-3">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
-          <div>
-            <h3 className="text-xs font-black text-white">Item & Price Management</h3>
-            <p className="text-[10px] text-gray-400">Real-time updates on your public page</p>
-          </div>
-          <button className="bg-zinc-900 border border-zinc-800 text-amber-400 px-2.5 py-1 rounded-xl text-[10px] font-black flex items-center gap-1">
-            <Plus className="w-3 h-3" /> Add Item
-          </button>
-        </div>
+      {/* Incoming Orders Queue */}
+      <VendorOrderQueue
+        vendorId={activeVendor.id}
+        vendorName={activeVendor.name}
+      />
 
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="p-3 bg-zinc-900 rounded-2xl border border-zinc-800 space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">{item.name}</span>
-                <button
-                  onClick={() => toggleAvailability(item.id)}
-                  className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full transition-all ${
-                    item.available
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                      : "bg-red-500/20 text-red-400 border border-red-500/30"
-                  }`}
-                >
-                  {item.available ? "In Stock" : "Sold Out"}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between pt-1 border-t border-zinc-800/80">
-                {editingId === item.id ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-amber-400">₦</span>
-                    <input
-                      type="number"
-                      value={editPrice}
-                      onChange={(e) => setEditPrice(Number(e.target.value))}
-                      className="w-20 bg-black border border-amber-400 rounded-lg px-2 py-0.5 text-xs text-white focus:outline-none"
-                    />
-                    <button
-                      onClick={() => handleSavePrice(item.id)}
-                      className="bg-amber-400 text-black px-2 py-0.5 rounded-lg text-[10px] font-black"
-                    >
-                      Save
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black text-amber-400">
-                      ₦{item.price.toLocaleString()}
-                    </span>
-                    <button
-                      onClick={() => {
-                        setEditingId(item.id);
-                        setEditPrice(item.price);
-                      }}
-                      className="text-gray-500 hover:text-amber-400"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-
-                <span className="text-[10px] text-gray-500">Live Sync</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Menu, Packaging & Stock Controls */}
+      <VendorMenuManager
+        vendorSlug={activeVendor.slug}
+        vendorName={activeVendor.name}
+      />
     </div>
   );
 }

@@ -33,7 +33,7 @@ export const BUTTNS_CATEGORIES: ButtnsCategoryItem[] = [
     id: 'drinks',
     label: 'Drinks',
     icon: <CupSoda className="w-6 h-6" />,
-    defaultVendorRoute: '/vendors/drinks/rhema-vitality',
+    defaultVendorRoute: '/drinks',
     badge: 'NEW',
   },
   {
